@@ -6,6 +6,15 @@
 
 namespace ob {
 
+struct Handle {
+    std::uint32_t index{0xFFFFFFFF};
+    std::uint32_t generation{0};
+
+    bool valid() const noexcept {
+        return index != 0xFFFFFFFF;
+    }
+};
+
 /*
 * Pre-allocated pool of objects
 * using a free list and generation
@@ -16,15 +25,6 @@ class ObjectPool {
     static_assert(N < 0xFFFFFFFFu);
 
 public:
-    struct Handle {
-        std::uint32_t index{0xFFFFFFFF};
-        std::uint32_t generation{0};
-
-        bool valid() const noexcept {
-            return index != 0xFFFFFFFF;
-        }
-    };
-
     ObjectPool() {
         for (std::uint32_t i = 0; i < N; i++) {
             free_list[i] = i;   

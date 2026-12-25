@@ -6,7 +6,7 @@
 
 constexpr std::size_t N = 4;
 
-using handle_t = ob::ObjectPool<int, N>::Handle;
+using handle_t = ob::Handle;
 
 class ObjectPoolTest: public testing::Test {
 protected:
