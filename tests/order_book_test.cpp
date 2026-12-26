@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 #include <ob/order_book.hpp>
 #include <ob/types.hpp>
+#include <ob/reference_book.hpp>
 #include <vector>
+#include <random>
 
 constexpr std::size_t N = 4;
 
@@ -214,4 +216,33 @@ TEST_F(OrderBookExecute, InvalidFills) {
     EXPECT_FALSE(fill.valid);
     fill = book.execute_order(1, 0);
     EXPECT_FALSE(fill.valid);
+}
+
+TEST(OrderBookRandomised, MatchesWithReference) {
+    ob::OrderBook<16> book;
+    ob::ReferenceBook<16> ref_book;
+    std::random_device rd;
+    std::mt19937 rng(rd());
+    auto rand = [&rng](int lo, int hi) {
+        return std::uniform_int_distribution<int>(lo, hi)(rng);
+    };
+    for (int i = 0; i < 1e6; i++) {
+        const int op = rand(1, 10);
+        const auto id = static_cast<ob::OrderId>(rand(1, 32));
+        const auto side = rand(0, 1) ? ob::Side::Buy : ob::Side::Sell;
+        const auto price = static_cast<ob::Price>(rand(20, 30));
+        const auto qty = static_cast<ob::Quantity>(rand(0, 10));
+        const auto new_id = static_cast<ob::OrderId>(rand(1, 32));
+        if (op < 5) {
+            ASSERT_EQ(book.add_order(side, id, price, qty), ref_book.add_order(side, id, price, qty));
+        } else if (op < 7) {
+            ASSERT_EQ(book.cancel_order(id), ref_book.cancel_order(id));
+        } else if (op < 9) {
+            ASSERT_EQ(book.execute_order(id, qty), ref_book.execute_order(id, qty));
+        } else {
+            ASSERT_EQ(book.replace_order(id, new_id, price, qty), ref_book.replace_order(id, new_id, price, qty));
+        }
+        ASSERT_EQ(book.get_bbo(), ref_book.get_bbo());
+        ASSERT_EQ(book.get_orders(side, price), ref_book.get_orders(side, price));
+    }
 }

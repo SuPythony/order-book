@@ -16,6 +16,8 @@ struct BBO {
     Quantity bid_qty{};
     Price offer_price{};
     Quantity offer_qty{};
+
+    bool operator==(const BBO&) const = default;
 };
 
 struct ExecutionFill {
@@ -26,6 +28,7 @@ struct ExecutionFill {
 
     ExecutionFill() : valid{false} {}
     ExecutionFill(Price p, Quantity q, Side s) : price{p}, qty{q}, aggressor{s}, valid{true} {}
+    bool operator==(const ExecutionFill&) const = default;
 };
 
 }
