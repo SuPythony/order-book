@@ -155,6 +155,13 @@ TEST_F(OrderBookReplace, ReplaceWithExistingIdFails) {
     ASSERT_FALSE(book.replace_order(1, 2, 1, 1));
 }
 
+TEST_F(OrderBookReplace, ReplaceMovesOrderToBack) {
+    ASSERT_TRUE(book.add_order(ob::Side::Buy, 2, 2, 1));
+    ASSERT_EQ(book.get_orders(ob::Side::Buy, 2), (std::vector<ob::OrderId>{1, 2}));
+    ASSERT_TRUE(book.replace_order(1,1, 2, 2));
+    EXPECT_EQ(book.get_orders(ob::Side::Buy, 2), (std::vector<ob::OrderId>{2, 1}));
+}
+
 class OrderBookExecute : public testing::Test {
 public:
     void SetUp() override {

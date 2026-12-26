@@ -200,7 +200,7 @@ private:
         handle_t cur = it->second.head;
         while (cur.valid()) {
             OrderNode* node = pool.deref(cur);
-            res.push_back(node->order_id);
+            res.emplace_back(node->order_id);
             cur = node->next;
         }
     }
