@@ -221,8 +221,9 @@ TEST_F(OrderBookExecute, InvalidFills) {
 TEST(OrderBookRandomised, MatchesWithReference) {
     ob::OrderBook<16> book;
     ob::ReferenceBook<16> ref_book;
-    std::random_device rd;
-    std::mt19937 rng(rd());
+    const auto seed = static_cast<std::uint32_t>(testing::UnitTest::GetInstance()->random_seed());
+    SCOPED_TRACE("seed = " + std::to_string(seed));
+    std::mt19937 rng(seed);
     auto rand = [&rng](int lo, int hi) {
         return std::uniform_int_distribution<int>(lo, hi)(rng);
     };
