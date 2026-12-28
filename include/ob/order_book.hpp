@@ -9,12 +9,17 @@
 #include <ob/object_pool.hpp>
 #include <btree/map.h>
 #include <vector>
+#include <memory>
 
 namespace ob {
 
 template <std::size_t N>
 class OrderBook {
 public:
+    OrderBook() {
+        orders.reserve(N);
+    }
+
     /*
     * Adds an order to the order book.
     * Returns false when order_id already exists
@@ -34,7 +39,7 @@ public:
         auto it = orders.find(order_id);
         if (it == orders.end()) return false;
         auto node_handle = it->second;
-        OrderNode* node = pool.deref(node_handle);
+        OrderNode* node = (*pool).deref(node_handle);
         orders.erase(it);
         if (node->side == Side::Buy) return cancel_order_(bids, node, node_handle);
         else return cancel_order_(asks, node, node_handle);
@@ -50,7 +55,7 @@ public:
         auto it = orders.find(order_id);
         if (qty == 0 || it == orders.end()) return ExecutionFill{};
         auto node_handle = it->second;
-        OrderNode* node = pool.deref(node_handle);
+        OrderNode* node = (*pool).deref(node_handle);
         if (node->side == Side::Buy) return execute_order_(bids, qty, Side::Sell, node, node_handle, it);
         else return execute_order_(asks, qty, Side::Buy, node, node_handle, it);
     }
@@ -67,7 +72,7 @@ public:
         if (it == orders.end()) return false;
         if (new_order_id != old_order_id && orders.contains(new_order_id)) return false;
         auto node_handle = it->second;
-        OrderNode* node = pool.deref(node_handle);
+        OrderNode* node = (*pool).deref(node_handle);
         Side side = node->side;
         orders.erase(it);
         bool flag =  (node->side == Side::Buy) ? cancel_order_(bids, node, node_handle)
@@ -128,23 +133,20 @@ private:
 
     using pool_t = ObjectPool<OrderNode, N>;
 
-    pool_t pool{};
+    std::unique_ptr<pool_t> pool = std::make_unique<pool_t>();
     btree::map<Price, PriceLevel, std::greater<Price>> bids;
     btree::map<Price, PriceLevel, std::less<Price>> asks;
     std::unordered_map<OrderId, handle_t> orders;
 
     template <typename T>
     bool add_order_(T& tree, Side side, OrderId order_id, Price price, Quantity qty) {
-        auto new_node = pool.allocate();
+        auto new_node = (*pool).allocate();
         if (!new_node.valid()) return false;
-        if (!tree.contains(price)) {
-            tree[price] = {price, 0, {}, {}};
-        }
-        PriceLevel& level = tree[price];
-        *pool.deref(new_node) = {order_id, price, qty, side, {}, {}};
+        PriceLevel& level = tree.try_emplace(price, PriceLevel{price, 0, {}, {}}).first->second;
+        *(*pool).deref(new_node) = {order_id, price, qty, side, {}, {}};
         if (level.tail.valid()) {
-            pool.deref(new_node)->prev = level.tail;
-            pool.deref(level.tail)->next = new_node;
+            (*pool).deref(new_node)->prev = level.tail;
+            (*pool).deref(level.tail)->next = new_node;
             level.tail = new_node;
         } else {
             level.head = new_node;
@@ -161,17 +163,17 @@ private:
         if (it == tree.end()) return false;
         PriceLevel& level = it->second;
         if (node->prev.valid()) {
-            pool.deref(node->prev)->next = node->next;
+            (*pool).deref(node->prev)->next = node->next;
         } else {
             level.head = node->next;
         }
         if (node->next.valid()) {
-            pool.deref(node->next)->prev = node->prev;
+            (*pool).deref(node->next)->prev = node->prev;
         } else {
             level.tail = node->prev;
         }
         level.qty -= node->qty;
-        if (!pool.release(node_handle)) return false;
+        if (!(*pool).release(node_handle)) return false;
         if (!level.head.valid()) tree.erase(it);
         return true;
     }
@@ -199,7 +201,7 @@ private:
         if (it == tree.end()) return;
         handle_t cur = it->second.head;
         while (cur.valid()) {
-            OrderNode* node = pool.deref(cur);
+            OrderNode* node = (*pool).deref(cur);
             res.emplace_back(node->order_id);
             cur = node->next;
         }
