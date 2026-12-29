@@ -29,8 +29,10 @@ Median time per operation:
 | Execute          | 42 ns           | 109 ns          | 2.6x    | 67 ns            | 220 ns           | 3.3x       |
 | Best Bid & Offer | 0.87 ns         | 60.00 μs        | 69,000x | 0.88 ns          | 1.00 ms          | 1,140,000x |
 
-Benchmarks ran on an Intel Core Ultra 7 258V, Windows 11, GCC 16.1.0, Release build
+Benchmarks were ran on an Intel Core Ultra 7 258V, Windows 11, GCC 16.1.0, Release build.
+
 Time measured is real time (as CPU time on Windows is very noisy) over 10 repetitions.
+
 Speedup calculated as `Reference time / OrderBook time`. 10k and 100k are the number of live orders in the order book.
 
 Raw results: [bench/results.json](bench/results.json)
