@@ -90,5 +90,5 @@ target_link_libraries(your_target PRIVATE ob)
 
 ## Credits
 
-- [Kronux/btree](https://github.com/Kronuz/btree): B-tree map used for both sides of the book
+- [Kronuz/btree](https://github.com/Kronuz/btree): B-tree map used for both sides of the book
 - [GoogleTest](https://github.com/google/googletest) and [Google Benchmark](https://github.com/google/benchmark): testing and benchmarking
