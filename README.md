@@ -2,6 +2,8 @@
 
 A limit order book written in C++20 with a full test suite. It can be used as a header-only library.
 
+The design is based on an order book I built during the Tinkercademy X Jump Trading Bootcamp held in the summer of 2026.
+
 My aim with this project was to learn Google Test and Benchmark while developing a full project from scratch. The order book is not yet complete. Some things left to do:
 
 - A pre-allocated linear-probed hash table instead of the unordered_map
