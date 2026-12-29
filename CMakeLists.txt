@@ -18,8 +18,13 @@ target_compile_features(ob INTERFACE cxx_std_20)
 target_link_libraries(ob INTERFACE btree::btree)
 
 option(BUILD_TESTS "Build the tests" ON)
+option(BUILD_BENCHMARKS "Build the benchmarks" ON)
 
 if(BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+if(BUILD_BENCHMARKS)
+  add_subdirectory(bench)
 endif()
