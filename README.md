@@ -42,7 +42,9 @@ Raw results: [bench/results.json](bench/results.json)
 
 - Add, Cancel and Replace are 1.2-1.4x faster due to the object pool avoiding heap allocation and frees for the order nodes.
 
-- Execute and Best Bid & Offer are almost same as both books find the orders/best prices in the same way and no creation/deletion of orders being there.
+- Execute is almost the same in both books. It only looks up the price levels in the trees and doesn't create/delete orders. This suggests that the B-tree does not make much of a difference due to a low number of price levels (~100) used in the benchmark.
+
+- Best Bid & Offer is the same as both books just read the first price level for each side.
 
 ## Tests
 
