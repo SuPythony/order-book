@@ -1,6 +1,6 @@
 #include <benchmark/benchmark.h>
 #include <ob/order_book.hpp>
-#include <ob/reference_book.hpp>
+#include <ob/baseline_book.hpp>
 
 #include <cstddef>
 #include <vector>
@@ -131,23 +131,23 @@ static void BM_GetBBO(benchmark::State& state) {
 }
 
 using Book = ob::OrderBook<N>;
-using RefBook = ob::ReferenceBook<N>;
+using BaseBook = ob::BaselineBook<N>;
 
 constexpr auto config = [](auto* b) {
     b->Arg(1e4)->Arg(1e5)->MinTime(min_time)->UseRealTime()->Repetitions(reps)->ReportAggregatesOnly();
 };
 
 BENCHMARK(BM_Add<Book>)->Apply(config);
-BENCHMARK(BM_Add<RefBook>)->Apply(config);
+BENCHMARK(BM_Add<BaseBook>)->Apply(config);
 
 BENCHMARK(BM_Cancel<Book>)->Apply(config);
-BENCHMARK(BM_Cancel<RefBook>)->Apply(config);
+BENCHMARK(BM_Cancel<BaseBook>)->Apply(config);
 
 BENCHMARK(BM_Replace<Book>)->Apply(config);
-BENCHMARK(BM_Replace<RefBook>)->Apply(config);
+BENCHMARK(BM_Replace<BaseBook>)->Apply(config);
 
 BENCHMARK(BM_Execute<Book>)->Apply(config);
-BENCHMARK(BM_Execute<RefBook>)->Apply(config);
+BENCHMARK(BM_Execute<BaseBook>)->Apply(config);
 
 BENCHMARK(BM_GetBBO<Book>)->Apply(config);
-BENCHMARK(BM_GetBBO<RefBook>)->Apply(config);
+BENCHMARK(BM_GetBBO<BaseBook>)->Apply(config);

@@ -2,8 +2,6 @@
 
 A limit order book written in C++20 with a full test suite. It can be used as a header-only library.
 
-The design is based on an order book I built during the Tinkercademy X Jump Trading Bootcamp held in the summer of 2026.
-
 My aim with this project was to learn Google Test and Benchmark while developing a full project from scratch. The order book is not yet complete. Some things left to do:
 
 - A pre-allocated linear-probed hash table instead of the unordered_map
@@ -19,33 +17,36 @@ All the order nodes are obtained from a pre-allocated pool of nodes. The pool wo
 
 ## Benchmarks
 
-Benchmarked against a simple reference order book that uses the standard library map.
+Benchmarked against a baseline order book with the same architecture, but built using standard containers
+(`std::map` instead of `btree::map`, `std::list` instead of an intrusive doubly linked list allocated from an object pool)
 
 Median time per operation:
 
-| Operation        | OrderBook (10k) | Reference (10k) | Speedup | OrderBook (100k) | Reference (100k) | Speedup    |
-| ---------------- | --------------- | --------------- | ------- | ---------------- | ---------------- | ---------- |
-| Add              | 48 ns           | 43 ns           | 0.9x    | 76 ns            | 66 ns            | 0.9x       |
-| Cancel           | 56 ns           | 104 ns          | 1.8x    | 116 ns           | 237 ns           | 2.0x       |
-| Replace          | 112 ns          | 271 ns          | 2.4x    | 215 ns           | 475 ns           | 2.2x       |
-| Execute          | 42 ns           | 109 ns          | 2.6x    | 67 ns            | 220 ns           | 3.3x       |
-| Best Bid & Offer | 0.87 ns         | 60.00 μs        | 69,000x | 0.88 ns          | 1.00 ms          | 1,140,000x |
+| Operation        | OrderBook (10k) | Baseline (10k) | Speedup | OrderBook (100k) | Baseline (100k) | Speedup |
+| ---------------- | --------------- | -------------- | ------- | ---------------- | --------------- | ------- |
+| Add              | 46 ns           | 64 ns          | 1.4x    | 73 ns            | 98 ns           | 1.3x    |
+| Cancel           | 55 ns           | 65 ns          | 1.2x    | 112 ns           | 136 ns          | 1.2x    |
+| Replace          | 109 ns          | 148 ns         | 1.4x    | 211 ns           | 289 ns          | 1.4x    |
+| Execute          | 42 ns           | 42 ns          | 1.0x    | 63 ns            | 66 ns           | 1.0x    |
+| Best Bid & Offer | 0.86 ns         | 0.86 ns        | 1.0x    | 0.86 ns          | 0.86 ns         | 1.0x    |
 
 Benchmarks were run on an Intel Core Ultra 7 258V, Windows 11, GCC 16.1.0, Release build.
 
 Time measured is real time (as CPU time on Windows is very noisy) over 10 repetitions.
 
-Speedup calculated as `Reference time / OrderBook time`. 10k and 100k are the number of live orders in the order book.
+Speedup calculated as `Baseline time / OrderBook time`. 10k and 100k are the number of live orders in the order book.
 
 Raw results: [bench/results.json](bench/results.json)
 
 ### Observations
 
-- Add is ~15% slower than the reference book due to additional book-keeping needed for the price levels and linked list. This is what makes best bid & offer significantly faster.
+- Add, Cancel and Replace are 1.2-1.4x faster due to the object pool avoiding heap allocation and frees for the order nodes.
 
-- Cancel, Replace and Execute are 2-3x faster as orders are found directly through a hash map instead of searching the whole tree.
+- Execute and Best Bid & Offer are almost same as both books find the orders/best prices in the same way and no creation/deletion of orders being there.
 
-- Best Bid & Offer is so significantly faster as the order book directly reads the first price level, whereas the reference book has to scan through each order.
+## Tests
+
+`ObjectPool`, `OrderBook` and `BaselineBook` have tests. Randomised testing is also done for both the `OrderBook` and `BaselineBook` against a simple std::map based `ReferenceBook`.
 
 ## Building
 
@@ -53,7 +54,7 @@ Requires CMake 3.20+, Git, Ninja or Make, GCC or Clang with C++20 support.
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+cmake --build build
 ```
 
 ## Testing
