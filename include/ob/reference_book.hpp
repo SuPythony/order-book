@@ -1,4 +1,4 @@
-// Simple reference book for randomised testing and benchmarking
+// Simple reference book for randomised testing
 // Follows same interface as OrderBook
 
 #pragma once

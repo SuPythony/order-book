@@ -6,7 +6,7 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-add_executable(ob_tests order_book_test.cpp object_pool_test.cpp)
+add_executable(ob_tests object_pool_test.cpp order_book_test.cpp baseline_book_test.cpp)
 target_link_libraries(ob_tests PRIVATE ob GTest::gtest_main)
 
 include(GoogleTest)
