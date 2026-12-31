@@ -2,6 +2,8 @@
 
 A limit order book written in C++20 with a full test suite. It can be used as a header-only library.
 
+The design is based on an order book I built during the Tinkercademy X Jump Trading Bootcamp held in the summer of 2026.
+
 My aim with this project was to learn Google Test and Benchmark while developing a full project from scratch. The order book is not yet complete. Some things left to do:
 
 - A pre-allocated linear-probed hash table instead of the unordered_map
@@ -29,7 +31,7 @@ Median time per operation:
 | Execute          | 42 ns           | 109 ns          | 2.6x    | 67 ns            | 220 ns           | 3.3x       |
 | Best Bid & Offer | 0.87 ns         | 60.00 μs        | 69,000x | 0.88 ns          | 1.00 ms          | 1,140,000x |
 
-Benchmarks were ran on an Intel Core Ultra 7 258V, Windows 11, GCC 16.1.0, Release build.
+Benchmarks were run on an Intel Core Ultra 7 258V, Windows 11, GCC 16.1.0, Release build.
 
 Time measured is real time (as CPU time on Windows is very noisy) over 10 repetitions.
 
